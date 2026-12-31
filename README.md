@@ -48,6 +48,8 @@ To bring your records back, or to move to another computer, go to **Settings > O
 - The AI chat you use does see the statement you attach, and the names in the prompt.
 - Records and backups are not encrypted by Spensy. Protect your computer with a password and disk encryption.
 
+Read the full [privacy policy](PRIVACY.md).
+
 ## Run it from the code
 
 You need Node 24 or later, and Google Chrome for the browser tests.
