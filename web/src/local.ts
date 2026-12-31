@@ -12,6 +12,8 @@ export interface Local {
   resumeFolder: () => Promise<boolean>
   /** Opens a page of Spensy in a tab of its own. */
   openTab: (path: string) => void
+  /** Opens an AI chat in a new tab, with Spensy's panel beside it. Must follow a click. */
+  openChat: (url: string) => void
   /** Calls back when another page changed the records, or a backup was written. */
   onChange: (f: () => void) => () => void
 }

@@ -45,8 +45,20 @@ test('from the prompt to added payments, in the panel', async () => {
   // The full page was open all along and shows them without a reload.
   await expect(full.getByText('₹615').first()).toBeVisible()
 })
-test('the same statement again is seen as a duplicate', async () => {
+test('one click on Home copies the prompt, opens the chat, and opens the panel beside it', async () => {
+  await full.bringToFront()
+  await full.evaluate(() => { const g = globalThis as any, s = g.chrome.sidePanel; g.chrome.tabs.create = (x: { url: string }) => { g.chat = x.url } // The test does not visit the real site.
+    const open = s.open.bind(s); g.panelOpened = 'not asked'; s.open = (x: unknown) => { const r = open(x); r.then(() => { g.panelOpened = 'yes' }, (e: Error) => { g.panelOpened = e.message }); return r } })
+  await full.getByRole('button', { name: 'Copy the prompt and open Claude' }).click()
+  await expect.poll(() => full.evaluate(() => (globalThis as any).panelOpened)).toBe('yes')
+  expect(await full.evaluate(() => (globalThis as any).chat)).toBe('https://claude.ai/new')
+  // The panel that was already open knows that the prompt is copied.
   await panel.getByRole('link', { name: 'Add another statement' }).click()
+  await expect(panel.getByRole('button', { name: 'Copied' })).toBeVisible()
+  await full.bringToFront()
+  expect(await full.evaluate(() => navigator.clipboard.readText())).toContain('- Asha: HDFC Bank')
+})
+test('the same statement again is seen as a duplicate', async () => {
   await paste(panel, answer(rows(6)))
   await expect(panel.getByText('6 look like duplicates and start unticked.')).toBeVisible()
   await panel.getByRole('button', { name: 'Discard' }).click()

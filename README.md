@@ -23,8 +23,8 @@ To keep the icon in sight, click the puzzle piece beside the address bar and pin
 
 <img src="docs/panel.png" alt="The panel, with three steps: copy the prompt, paste it into your AI chat, paste the answer" width="300"> <img src="docs/review.png" alt="The rows of a statement, with a warning that they do not add up to its printed totals" width="300">
 
-1. Open Claude, ChatGPT or another AI chat that reads files, and click the Spensy icon. The panel opens beside it.
-2. Click **Copy prompt**. Paste it into the chat, attach the statement (PDF, screenshot or CSV), and say whose account it is.
+1. On Spensy's Home page, find **Add a bank or card statement** and click **Claude** or **ChatGPT**. This copies the prompt, opens the chat, and opens Spensy's panel beside it. (For another chat, open it yourself, click the Spensy icon, then **Copy prompt**.)
+2. Paste the prompt into the chat, attach the statement (PDF, screenshot or CSV), and say whose account it is.
 3. Copy the AI's whole answer and paste it into Spensy.
 4. Check the rows and click **Add**. Likely duplicates start unticked, and Spensy warns you when the rows do not add up to the totals that the statement prints.
 

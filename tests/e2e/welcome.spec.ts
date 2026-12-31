@@ -16,7 +16,7 @@ test('a new person sets up Spensy, adds a payment and imports a file', async ({ 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   await page.goto('/import')
-  await page.getByRole('button', { name: 'Copy prompt' }).click()
+  await page.getByRole('button', { name: 'Copy for another chat' }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('- Asha: HDFC Bank')
   const file = { person: 'Asha', account: 'HDFC Credit Card', transactions: [{ date: '2026-03-02', amount: 640.5, payee: 'Zomato', kind: 'expense', category: 'dining_and_entertainment' }] }

@@ -36,6 +36,8 @@ navigator.locks.request('spensy-engine', () => new Promise(() => {
   const w = new Worker(new URL('./engine.ts', import.meta.url), { type: 'module' })
   w.onerror = e => channel.onmessage!({ data: { kind: 'broken', message: e.message || 'Spensy could not start.' } } as MessageEvent)
 }))
+let win: number | undefined
+if (typeof chrome !== 'undefined') chrome.windows?.getCurrent().then((w: { id: number }) => { win = w.id })
 navigator.storage.persist().catch(() => {})
 
 const allowed = async (folder: any) => await folder.requestPermission({ mode: 'readwrite' }) === 'granted'
@@ -57,6 +59,11 @@ const local: Local = {
   },
   resumeFolder: async () => { const f = await recall<any>('folder'); if (!f || !await allowed(f)) return false; await local.run('save'); return true },
   openTab: path => { const url = new URL(`/index.html#${path}`, location.href).href; if (typeof chrome !== 'undefined' && chrome.tabs) chrome.tabs.create({ url }); else window.open(url) },
+  openChat: url => {
+    // The panel first: it may only open right after a click. Where it cannot, the answer can be pasted in Spensy's own page.
+    if (win !== undefined) chrome.sidePanel?.open?.({ windowId: win })?.catch(() => {})
+    chrome.tabs.create({ url })
+  },
   onChange: f => { listeners.add(f); return () => { listeners.delete(f) } }
 }
 ;(globalThis as any).spensyLocal = local

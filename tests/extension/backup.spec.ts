@@ -55,7 +55,8 @@ test('a change just before everything closes is backed up the next time', async 
   await expect.poll(async () => { const f = Object.values(await inFolder(p))[0]; writeFileSync(join(dir, 'late.db'), new Uint8Array(f)); const db = new Database(join(dir, 'late.db'), { readonly: true }); try { return db.prepare('SELECT count(*) FROM transactions').pluck().get() } finally { db.close() } }, { timeout: 8000 }).toBe(8)
 })
 test('says so when the browser wants to be asked again, or when saving fails', async () => {
-  const engine = p.workers()[0]
+  // Any open page may carry the engine.
+  const engine = b.context.pages().flatMap(x => x.workers())[0]
   await engine.evaluate(() => { (globalThis as any).was = (FileSystemHandle.prototype as any).queryPermission; (FileSystemHandle.prototype as any).queryPermission = async () => 'prompt' })
   await p.reload().catch(() => {})
   p = await b.open()

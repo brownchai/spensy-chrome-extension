@@ -5,6 +5,7 @@ import { netBy, spend, type ReportRow } from '../../../shared/report.ts'
 import { addDays, daysBetween } from '../../../shared/text.ts'
 import type { GoalPlan, Recurring, RecurringItem, Transaction } from '../../../shared/types.ts'
 import { api, query, today, useApp, useData } from '../api.ts'
+import { AddStatement } from '../AddStatement.tsx'
 import { CategoryIcon } from '../icons.tsx'
 import { useFrame } from '../nav.ts'
 import { Bar, Button, Empty, ErrorNote, Figure, List, ListHeading, MonthSwitcher, Page, Progress, Row, Section, Skeleton } from '../ui.tsx'
@@ -36,8 +37,10 @@ export function Home() {
       return { month, now, before, plan, payments: list.rows.slice(0, 5), silent: asked.filter((_, i) => !counts[i].count).map(x => x.id) }
     }
   })
-  if (!month) return <Page title="Home"><div className="panel"><Empty title="No transactions yet" action={<div className="flex flex-wrap justify-center gap-2"><Button look="main" onClick={add}>Add the first one</Button><Button to="/import">Import a statement</Button></div>}>
-    This page will show what you spent this month, where it went, and which bills are coming. Start with one payment, or bring in a whole statement.</Empty></div></Page>
+  if (!month) return <Page title="Home">
+    <Statement title="Start with a bank or card statement" />
+    <div className="panel mt-6"><Empty title="No transactions yet" action={<Button onClick={add}>Add one by hand</Button>}>
+      This page will show what you spent this month, where it went, and which bills are coming.</Empty></div></Page>
 
   return (
     <Page title="Home" actions={<MonthSwitcher value={month} onChange={m => setParams(m === newest ? {} : { month: m })} min={app.months.at(-1)} max={newest} />}>
@@ -46,6 +49,14 @@ export function Home() {
     </Page>
   )
 }
+
+/** The quickest way to bring records up to date, so it is on the first page and not behind a menu. */
+const Statement = ({ title }: { title: string }) => (
+  <section aria-label={title} className="panel p-5">
+    <div className="mb-4"><h2>{title}</h2><p className="text-muted">Your AI chat reads it, and you check the result.</p></div>
+    <AddStatement across />
+  </section>
+)
 
 function Glance({ month, now, before, plan, payments, silent }: Month) {
   const app = useApp()
@@ -63,9 +74,10 @@ function Glance({ month, now, before, plan, payments, silent }: Month) {
   )
   return <>
     {/* On a phone the figure comes first; it already says "so far". */}
-    {columns && <MissingRecords plan={plan} behind={behind} />}
+    {columns && <MissingRecords plan={plan} behind={behind} bare={newest} />}
     <Hero month={month} now={now} before={before} plan={plan} />
-    {!columns && <div className="mt-4"><MissingRecords plan={plan} behind={behind} /></div>}
+    {!columns && <div className="mt-4"><MissingRecords plan={plan} behind={behind} bare={newest} /></div>}
+    {newest && <div className={columns ? 'mt-6' : ''}><Statement title="Add a bank or card statement" /></div>}
     {columns ? <div className="mt-8 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-8"><div>{where}{list}</div><div>{people}{coming}{look}</div></div>
       : <div className="mt-8">{where}{coming}{look}{list}{people}</div>}
   </>

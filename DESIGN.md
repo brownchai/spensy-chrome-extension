@@ -24,7 +24,7 @@ Every screen answers one of these first, in its largest type, and puts everythin
 
 | Menu | Pages (the addresses stay as they were) |
 |---|---|
-| Home | `/`, one month at a glance, `?month=` |
+| Home | `/`, one month at a glance, `?month=`. The newest month also has the card to add a statement |
 | Transactions | `/transactions` |
 | Review | `/matches`, `/review`, `/import` as tabs: Matches, To check, Imports |
 | Plan | `/goals`, `/recurring` as tabs: Goals, Bills & subscriptions |

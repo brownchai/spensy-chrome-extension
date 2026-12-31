@@ -27,14 +27,14 @@ Spensy does not encrypt these records or files itself.
 
 Spensy shares nothing. It has no advertising, no analytics and no tracking. Its developer cannot see your records.
 
-**Your AI chat is separate.** To add a statement, you copy a prompt from Spensy and paste it into an AI chat that you choose, together with your statement. The prompt contains the names of the people, accounts and categories in Spensy. The company behind that chat receives the prompt and the statement, and its own privacy policy applies. Spensy does not send them; you do.
+**Your AI chat is separate.** To add a statement, you copy a prompt from Spensy and paste it into an AI chat that you choose, together with your statement. The prompt contains the names of the people, accounts and categories in Spensy. The company behind that chat receives the prompt and the statement, and its own privacy policy applies. Spensy does not send them; you do. The buttons that open Claude or ChatGPT copy the prompt and open that website, as a link would. Nothing about you is in the address.
 
 ## Permissions
 
 - **Side panel**: to show Spensy beside your AI chat.
 - **Unlimited storage**: so the browser does not limit or clear your records.
 
-Spensy also copies the prompt to the clipboard when you click **Copy prompt**. It never reads the clipboard: it only receives what you paste into it.
+Spensy also copies the prompt to the clipboard when you click **Copy prompt** or open an AI chat from Spensy. It never reads the clipboard: it only receives what you paste into it.
 
 ## Deleting your information
 
