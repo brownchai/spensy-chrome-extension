@@ -8,6 +8,7 @@ import * as reports from './reports.ts'
 import * as imports from './imports.ts'
 import { changeHolding, listHoldings, restoreHoldings, saveHolding, savePrices, setHoldingDeleted, valueHistory } from './holdings.ts'
 import { backup, eventBackup, listBackups, localDate } from './backup.ts'
+import { forChat } from './ask.ts'
 import * as matches from './matches.ts'
 import { collection, collectionInput, createCollection, listCollections, removeCollection, renameCollection } from './collections.ts'
 import { goalMonths, goalPlan, goalsInput, saveGoals } from './goals.ts'
@@ -244,6 +245,9 @@ export function createApp(db: DB, port: number | null) {
   })
   app.delete('/api/rules/:id', c => { db.prepare('DELETE FROM category_rules WHERE id = ?').run(rowId(c)); return c.json({ ok: true }) })
   app.put('/api/settings', async c => { setSetting(db, 'currency', (await body(c, z.object({ currency: z.string().trim().min(1).max(5) }))).currency); return c.json({ ok: true }) })
+
+  /** All records as a file and a prompt, for the person to give to an AI chat. */
+  app.get('/api/for-chat', c => c.json(forChat(db, c.req.query('from') ? isoDate.parse(c.req.query('from')) : undefined)))
 
   // Backups and export
   app.get('/api/backups', c => c.json(listBackups()))

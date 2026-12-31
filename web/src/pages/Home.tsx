@@ -6,6 +6,7 @@ import { addDays, daysBetween } from '../../../shared/text.ts'
 import type { GoalPlan, Recurring, RecurringItem, Transaction } from '../../../shared/types.ts'
 import { api, query, today, useApp, useData } from '../api.ts'
 import { AddStatement } from '../AddStatement.tsx'
+import { AskAI } from '../AskAI.tsx'
 import { CategoryIcon } from '../icons.tsx'
 import { useFrame } from '../nav.ts'
 import { Bar, Button, Empty, ErrorNote, Figure, List, ListHeading, MonthSwitcher, Page, Progress, Row, Section, Skeleton } from '../ui.tsx'
@@ -43,7 +44,7 @@ export function Home() {
       This page will show what you spent this month, where it went, and which bills are coming.</Empty></div></Page>
 
   return (
-    <Page title="Home" actions={<MonthSwitcher value={month} onChange={m => setParams(m === newest ? {} : { month: m })} min={app.months.at(-1)} max={newest} />}>
+    <Page title="Home" actions={<><AskAI /><MonthSwitcher value={month} onChange={m => setParams(m === newest ? {} : { month: m })} min={app.months.at(-1)} max={newest} /></>}>
       <ErrorNote error={error} />
       {!data ? !error && <Skeleton figure /> : <div className={isPlaceholderData ? 'opacity-60' : ''}><Glance {...data} /></div>}
     </Page>

@@ -27,7 +27,11 @@ Spensy does not encrypt these records or files itself.
 
 Spensy shares nothing. It has no advertising, no analytics and no tracking. Its developer cannot see your records.
 
-**Your AI chat is separate.** To add a statement, you copy a prompt from Spensy and paste it into an AI chat that you choose, together with your statement. The prompt contains the names of the people, accounts and categories in Spensy. The company behind that chat receives the prompt and the statement, and its own privacy policy applies. Spensy does not send them; you do. The buttons that open Claude or ChatGPT copy the prompt and open that website, as a link would. Nothing about you is in the address.
+**Your AI chat is separate.** To add a statement, you copy a prompt from Spensy and paste it into an AI chat that you choose, together with your statement. The prompt contains the names of the people, accounts and categories in Spensy. The company behind that chat receives the prompt and the statement, and its own privacy policy applies. Spensy does not send them; you do.
+
+**Asking an AI chat about your records** is your choice each time. **Ask AI** saves a file on your computer with your payments, names, accounts, chapters, goals, bills and investments. If you attach that file to a chat, the company behind it receives all of it. The file stays in your downloads folder until you delete it.
+
+The buttons that open Claude or ChatGPT copy a prompt and open that website, as a link would. Nothing about you is in the address.
 
 ## Permissions
 

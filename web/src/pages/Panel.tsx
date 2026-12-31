@@ -1,6 +1,7 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import type { ImportBatch } from '../../../shared/types.ts'
 import { AddStatement } from '../AddStatement.tsx'
+import { AskAI, AskSteps, useAsking } from '../AskAI.tsx'
 import { useApp, useData } from '../api.ts'
 import { Icon } from '../icons.tsx'
 import { local } from '../local.ts'
@@ -27,9 +28,12 @@ function Start() {
   const app = useApp()
   const { data } = useData<ImportBatch[]>('/imports')
   const waiting = data?.filter(b => b.status === 'staged') ?? []
+  const [asking, setAsking] = useAsking()
+  if (asking && app.lastDate) return <Page title="Ask AI about your spending"><AskSteps /><div className="mt-6"><Button onClick={() => setAsking(false)}>Done</Button></div></Page>
   return <Page title="Add a statement">
     {waiting.length > 0 && <div className="mb-6"><List label="Waiting for you">{waiting.map(b => <Row key={b.id} to={`/import/${b.id}`} title={b.name} note="Waiting for you to check" amount={`${b.rows} ${b.rows === 1 ? 'row' : 'rows'}`} />)}</List></div>}
     <AddStatement />
+    {app.lastDate && <div className="mt-6 border-t border-line pt-4"><h2 className="mb-1">Ask about your spending</h2><p className="mb-2.5 text-muted">Take your records to Claude or ChatGPT and ask anything.</p><AskAI /></div>}
     {app.lastDate && <p className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted"><Icon name="info" size={18} />Your latest record is from {new Date(`${app.lastDate}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.</p>}
   </Page>
 }

@@ -30,6 +30,14 @@ To keep the icon in sight, click the puzzle piece beside the address bar and pin
 
 AI chats make mistakes, so compare the rows with your statement.
 
+## Ask AI about your spending
+
+1. On Home, click **Ask AI**, then **Open Claude** or **Open ChatGPT**. This saves your records as a file, copies a prompt and opens the chat.
+2. Paste the prompt and attach the newest **Spensy records** file from your Downloads folder.
+3. Send it, then ask anything: "Where can I cut back?" or "What did the Goa trip cost each of us?"
+
+The company behind the chat sees everything in that file. The chat cannot change your records.
+
 ## Keep a backup
 
 **Your records are inside the browser. Removing the extension deletes them.** Once you have some, Spensy asks you to choose a folder, and saves a file there after your changes. If the browser asks for permission, choose **Allow on every visit**.

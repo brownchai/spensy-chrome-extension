@@ -1,22 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { readAnswer } from '../../shared/answer.ts'
 import { api, useData, useSaveOnce } from './api.ts'
+import { ASKING, CHATS, openChat, STATEMENT, useRecent } from './chat.ts'
 import { Icon } from './icons.tsx'
 import { local } from './local.ts'
 import { Button, ErrorNote, useToast } from './ui.tsx'
-
-/** The prompt is never put in these addresses: it holds the names of people and accounts. It goes by the clipboard. */
-const CHATS = [['Claude', 'https://claude.ai/new'], ['ChatGPT', 'https://chatgpt.com/']] as const
-
-/** When the prompt was last copied, so the panel that opens beside the chat knows that the first step is done. */
-const COPIED = 'spensy-prompt-copied', FRESH = 30 * 60_000
-const copiedLately = () => Date.now() - Number(localStorage.getItem(COPIED) ?? 0) < FRESH
-function useCopied() {
-  const [copied, set] = useState(copiedLately)
-  useEffect(() => { const look = () => set(copiedLately()); addEventListener('storage', look); return () => removeEventListener('storage', look) }, [])
-  return [copied, (yes: boolean) => { if (yes) localStorage.setItem(COPIED, String(Date.now())); else localStorage.removeItem(COPIED); set(yes) }] as const
-}
 
 const Step = ({ n, title, state, children }: { n: number; title: string; state?: 'now' | 'done'; children: ReactNode }) => (
   <li className="flex gap-3" aria-current={state === 'now' ? 'step' : undefined}>
@@ -30,14 +19,15 @@ export function AddStatement({ across }: { across?: boolean }) {
   const navigate = useNavigate()
   const file = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
-  const [copied, setCopied] = useCopied()
+  const [copied, setCopied] = useRecent(STATEMENT)
   const { data: guide, error: noGuide } = useData<{ text: string }>('/import-guide')
   /** Copies first: without the prompt, the chat is of no use. */
   const start = async (chat?: string) => {
     try { await navigator.clipboard.writeText(guide!.text) }
     catch { return toast({ text: 'Your browser did not allow copying. Click the button once more.', bad: true }) }
     setCopied(true)
-    if (chat && local) local.openChat(chat); else if (chat) window.open(chat, '_blank', 'noopener')
+    localStorage.removeItem(ASKING) // the panel goes from asking to adding
+    if (chat) openChat(chat)
   }
   const read = useSaveOnce(async (answer: string) => api<{ id: number }>('/imports', 'POST', { name: 'Statement', data: readAnswer(answer) }))
   const send = (answer: string) => read.mutate(answer, { onSuccess: r => { setText(''); setCopied(false); navigate(`/import/${r.id}`) } })

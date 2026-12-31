@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Spensy",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "See where your household's money goes. Your records stay on your computer.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8gSbxjzWhqrhlfn0AZEhYOt2sdX6ORSk7nhK2jaYz9LDswoEyNk4c5mex/BGYqARTgJtT/uoML0FJVCb/IlNC4SsAQTZL7p/rE6pOUgzqMKawoWnSMqmJo068Q5sh4HYFGYTDCwAZNc5WNfeNvcq+/t2MdbEoWw2KBjE931ZuVsn70nE61mvBCp+5LnMbcJsGZuF8Fsyy6hXlZ0MwrTtcsMLHOdKpeFs69gy1otz1V6toSsa2nW+d3KgVTxn1+t3uMvDPuqFSo79JLRdRJPjn4aMJMaA+zx8CTnzaoRXVyiVrpHGpl2t7+bUFlRsKrjgu/ipru1GKnyeQoQBuLUt1wIDAQAB",
   "minimum_chrome_version": "122",
