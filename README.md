@@ -21,10 +21,10 @@ To keep the icon in sight, click the puzzle piece beside the address bar and pin
 
 ## Add your first statement
 
-<img src="docs/panel.png" alt="The panel, with three steps: copy the prompt, paste it into your AI chat, paste the answer" width="300"> <img src="docs/review.png" alt="The rows of a statement, with a warning that they do not add up to its printed totals" width="300">
+<img src="docs/panel.png" alt="The panel, saying what to do in the chat, with a place to paste the answer" width="300"> <img src="docs/review.png" alt="The rows of a statement, with a warning that they do not add up to its printed totals" width="300">
 
-1. On Spensy's Home page, find **Add a bank or card statement** and click **Claude** or **ChatGPT**. This copies the prompt, opens the chat, and opens Spensy's panel beside it. (For another chat, open it yourself, click the Spensy icon, then **Copy prompt**.)
-2. Paste the prompt into the chat, attach the statement (PDF, screenshot or CSV), and say whose account it is.
+1. On Home, click **Add statement**, then **Open Claude** or **Open ChatGPT**. The chat opens with Spensy's panel beside it, and a prompt is copied. (For another chat, choose **Copy for another chat** behind the dots.)
+2. In the chat, paste, attach the statement (PDF, screenshot or CSV), say whose account it is, and send.
 3. Copy the AI's whole answer and paste it into Spensy.
 4. Check the rows and click **Add**. Likely duplicates start unticked, and Spensy warns you when the rows do not add up to the totals that the statement prints.
 
@@ -32,11 +32,10 @@ AI chats make mistakes, so compare the rows with your statement.
 
 ## Ask AI about your spending
 
-1. On Home, click **Ask AI**, then **Open Claude** or **Open ChatGPT**. This saves your records as a file, copies a prompt and opens the chat.
-2. Paste the prompt and attach the newest **Spensy records** file from your Downloads folder.
-3. Send it, then ask anything: "Where can I cut back?" or "What did the Goa trip cost each of us?"
+1. On Home, click **Ask AI**. Type a question or pick one, then click **Open Claude** or **Open ChatGPT**. The next time, Enter is enough.
+2. In the chat, paste and press Enter. Your question and your records go together. Keep asking there for as long as you like.
 
-The company behind the chat sees everything in that file. The chat cannot change your records.
+With several years of records, older payments go along as totals by month, person and category. For every single payment, choose **Save as a file** behind the dots and attach that instead. The chat cannot change your records.
 
 ## Keep a backup
 
@@ -53,7 +52,7 @@ To bring your records back, or to move to another computer, go to **Settings > O
 ## Your privacy
 
 - Spensy has no account and no server, and sends nothing over the internet. It cannot see your websites, chats or browsing history.
-- The AI chat you use does see the statement you attach, and the names in the prompt.
+- The AI chat you use does see the statement you attach and the names in the prompt, and your records when you use Ask AI.
 - Records and backups are not encrypted by Spensy. Protect your computer with a password and disk encryption.
 
 Read the full [privacy policy](PRIVACY.md).

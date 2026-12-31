@@ -7,7 +7,7 @@ import { AddStatement } from '../AddStatement.tsx'
 import { here } from '../local.ts'
 import { REVIEW_TABS } from '../nav.ts'
 import { readAnswer } from '../../../shared/answer.ts'
-import { Button, Cancel, Dialog, ErrorNote, Field, Figure, List, Notice, Page, Row, Section, Sheet, Skeleton, useToast } from '../ui.tsx'
+import { Button, Cancel, Dialog, Empty, ErrorNote, Field, Figure, List, Notice, Page, Row, Section, Sheet, Skeleton, useToast } from '../ui.tsx'
 import { ledgerLink } from './Transactions.tsx'
 import { AmountField, CategoryPicker, grouped, KindFields, Problem } from './transactions/fields.tsx'
 import { filedAs } from './transactions/words.ts'
@@ -23,7 +23,7 @@ export function Imports() {
   const upload = useSaveOnce(async (f: File) => {
     let data: unknown
     const text = await f.text()
-    try { data = readAnswer(text) } catch (e) { throw new Error(text.includes('"transactions"') ? (e as Error).message : `“${f.name}” is not an import file. A statement from the bank cannot be opened here as it is: ask an AI chat to prepare it first, as described under “Add a statement”.`) }
+    try { data = readAnswer(text) } catch (e) { throw new Error(text.includes('"transactions"') ? (e as Error).message : `“${f.name}” is not an import file. A statement from the bank cannot be opened here as it is: choose “Add statement” instead.`) }
     return api<{ id: number }>('/imports', 'POST', { name: f.name.replace(/\.json$/i, ''), data })
   })
   const waiting = data?.filter(b => b.status === 'staged') ?? [], past = data?.filter(b => b.status !== 'staged') ?? []
@@ -33,14 +33,13 @@ export function Imports() {
   return (
     <Page title="Review" tabs={REVIEW_TABS} actions={<><input ref={file} type="file" accept=".json,.txt,.md,application/json" className="hidden" aria-label="Import file"
       onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) upload.mutate(f, { onSuccess: r => navigate(`/import/${r.id}`) }) }} />
-      <Button look="main" icon="upload" disabled={upload.isPending} onClick={() => file.current!.click()}>{upload.isPending ? 'Opening…' : 'Open an import file'}</Button></>}>
+      <Button look="quiet" disabled={upload.isPending} onClick={() => file.current!.click()}>{upload.isPending ? 'Opening…' : 'Open a file'}</Button>{Boolean(data?.length) && <AddStatement look="main" />}</>}>
       {(upload.error ?? error) && <div className="mb-4"><ErrorNote error={upload.error ?? error} /></div>}
       {!data && !error && <Skeleton />}
-      {data?.length === 0 && <section className="panel p-5"><h2>Add a bank or card statement</h2><p className="mb-3 text-muted">No imports yet. Your statements become rows that you check before they count.</p><AddStatement /></section>}
+      {data?.length === 0 && <div className="panel"><Empty title="No statements yet" action={<AddStatement look="main" />}>Each one becomes rows that you check before they count.</Empty></div>}
       {data && data.length > 0 && <>
         {waiting.length > 0 && <Section title="Waiting for you"><List label="Waiting for you">{waiting.map(row)}</List></Section>}
         {past.length > 0 && <Section title="Earlier imports"><List label="Earlier imports">{past.map(row)}</List></Section>}
-        <details className="group mt-6" open={!waiting.length}><summary className="flex min-h-11 items-center gap-1 text-muted hover:text-ink [&::-webkit-details-marker]:hidden">Add a statement<Icon name="down" size={16} className="group-open:rotate-180" /></summary><div className="pt-1"><AddStatement /></div></details>
       </>}
     </Page>
   )

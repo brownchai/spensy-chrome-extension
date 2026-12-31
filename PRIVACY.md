@@ -29,7 +29,7 @@ Spensy shares nothing. It has no advertising, no analytics and no tracking. Its 
 
 **Your AI chat is separate.** To add a statement, you copy a prompt from Spensy and paste it into an AI chat that you choose, together with your statement. The prompt contains the names of the people, accounts and categories in Spensy. The company behind that chat receives the prompt and the statement, and its own privacy policy applies. Spensy does not send them; you do.
 
-**Asking an AI chat about your records** is your choice each time. **Ask AI** saves a file on your computer with your payments, names, accounts, chapters, goals, bills and investments. If you attach that file to a chat, the company behind it receives all of it. The file stays in your downloads folder until you delete it.
+**Asking an AI chat about your records** is your choice each time. **Ask AI** copies your question together with your records: payments, names, accounts, chapters, goals, bills and investments. When you paste that into a chat, the company behind it receives it. If you choose **Save as a file** instead, the file stays in your downloads folder until you delete it. Your last question is kept in the browser for half an hour, so that the panel can copy it again.
 
 The buttons that open Claude or ChatGPT copy a prompt and open that website, as a link would. Nothing about you is in the address.
 
@@ -38,7 +38,7 @@ The buttons that open Claude or ChatGPT copy a prompt and open that website, as 
 - **Side panel**: to show Spensy beside your AI chat.
 - **Unlimited storage**: so the browser does not limit or clear your records.
 
-Spensy also copies the prompt to the clipboard when you click **Copy prompt** or open an AI chat from Spensy. It never reads the clipboard: it only receives what you paste into it.
+Spensy copies to the clipboard when you open an AI chat from Spensy or choose to copy. It never reads the clipboard: it only receives what you paste into it.
 
 ## Deleting your information
 

@@ -1,3 +1,4 @@
+import { AddStatement } from '../../AddStatement.tsx'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { GoalPlan, GoalStatus, Transaction } from '../../../../shared/types.ts'
@@ -88,7 +89,7 @@ export function PaymentRow({ t }: { t: Transaction }) {
 }
 
 /** One message for everything that may be missing: records that end early (`behind`), and accounts that have gone quiet. */
-export function MissingRecords({ plan, behind, bare }: { plan: GoalPlan; behind?: string; /** Without the button, on a page where a statement can be added right there. */ bare?: boolean }) {
+export function MissingRecords({ plan, behind, bare }: { plan: GoalPlan; behind?: string; /** Without the button, on a page that has it at the top. */ bare?: boolean }) {
   const app = useApp()
   const { quiet } = plan
   if (!quiet.length && !behind) return null
@@ -100,7 +101,7 @@ export function MissingRecords({ plan, behind, bare }: { plan: GoalPlan; behind?
   const text = `${behind ? `Your latest record is from ${showDate(behind)}` : ''}${behind && quiet.length ? '. ' : ''}${one || (quiet.length ? `${quiet.length} ${kind} have no recent records` : '')}${effect}.`
   return (
     <div className="mb-4">
-      <Notice action={!bare && <Button to="/import">Import a statement</Button>}>
+      <Notice action={!bare && <AddStatement look="plain" />}>
         {list.length > 1 ? <details className="group">
           <summary className="flex min-h-11 list-none items-center gap-1 md:min-h-0 [&::-webkit-details-marker]:hidden"><span>{text}</span><Icon name="down" size={16} className="text-muted group-open:rotate-180" /></summary>
           <div className="mt-1.5 mb-1 max-w-sm text-sm">

@@ -11,7 +11,7 @@ let p: Page
 
 test('5,000 payments go in and every page opens', async () => {
   p = await b.open(); await setUp(p)
-  await expect(p.getByText('No transactions yet')).toBeVisible()
+  await expect(p.getByText('See where your money goes')).toBeVisible()
   const { id } = await ask(p, '/imports', 'POST', { name: 'Big', data: { person: 'Asha', account: 'HDFC Bank', transactions: rows(5000) } })
   const { rows: held } = await ask(p, `/imports/${id}`)
   const from = Date.now()

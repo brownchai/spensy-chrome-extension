@@ -6,6 +6,7 @@ import { ChartPanel, Columns, type Series } from '../charts.tsx'
 import { CategoryIcon } from '../icons.tsx'
 import { REPORT_TABS } from '../nav.ts'
 import { Bar, Button, Chip, Empty, ErrorNote, Figure, MonthSwitcher, Page, Section, Segmented, Skeleton } from '../ui.tsx'
+import { AddStatement } from '../AddStatement.tsx'
 import { useWide } from './plan/parts.tsx'
 import { average, isUnfinished, takeOut, weekOf } from './reports/figures.ts'
 import { Choice, ledger, listWords, Matrix, monthColumns, monthName, monthSpan, QuietNotice, useAddress, useChapterPayments, useMonths, usePeriod } from './reports/parts.tsx'
@@ -36,7 +37,7 @@ export function Reports() {
   const chapterRows = useChapterPayments(app.collections.filter(c => c.count > 0).map(c => c.id))
   const { data: weeks, error: weekError, isPlaceholderData: oldWeeks } = useData<{ current: ReportRow[]; previous: ReportRow[]; rough: string[] }>(view === 'weeks' && app.months.length ? `/reports/weeks${query({ month: focus })}` : null)
 
-  if (!app.months.length) return <Page title="Reports" tabs={REPORT_TABS}><div className="panel"><Empty title="No spending yet" action={<Button look="main" to="/import">Import a statement</Button>}>Once there are payments, this page shows where the money goes, month by month.</Empty></div></Page>
+  if (!app.months.length) return <Page title="Reports" tabs={REPORT_TABS}><div className="panel"><Empty title="No spending yet" action={<AddStatement look="main" />}>Once there are payments, this page shows where the money goes, month by month.</Empty></div></Page>
 
   // Asked for in advance, so that the box answers at once.
   const out = !without ? [] : chapterRows.data && [...chapterRows.data.values()].flat()

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AddStatement } from '../AddStatement.tsx'
 import { useSearchParams } from 'react-router-dom'
 import { canHaveCategory, isoDate, KIND_LABELS, SUBKIND_LABELS, type Subkind, type Totals, type Transaction } from '../../../shared/types.ts'
 import { api, colorOf, describe, query, showDate, showDay, showMonth, today, useApp, useData, useSaveOnce } from '../api.ts'
@@ -151,7 +152,7 @@ export function Transactions() {
       {data && rows.length === 0 && <div className="panel mt-3">{filtered ? <Empty title={`Nothing in ${trash ? 'Trash' : 'your records'} fits`} action={<div className="flex flex-wrap justify-center gap-2">{near.map(name => <Button key={name} icon="search" className="max-w-full !whitespace-normal" onClick={() => { setText(name); set({ q: name }); search.current?.focus() }}>Did you mean “{name}”?</Button>)}
           {meant.map((r, i) => <Reading key={i} r={r} address={params} onGo={() => search.current?.focus()} />)}{guesses.map((r, i) => <Reading key={`near-${i}`} guess r={r} address={params} onGo={() => search.current?.focus()} />)}<Button look={near.length || meant.length ? 'quiet' : 'plain'} onClick={clear}>Clear all</Button></div>}>No transactions match these filters.</Empty>
         : trash ? <Empty title="Trash is empty">What you move to Trash waits here, and can be restored.</Empty>
-        : <Empty title="No transactions yet" action={<div className="flex justify-center gap-2"><Button onClick={frame.add}>Add one</Button><Button to="/import">Import a statement</Button></div>}>Everything you spend, earn, move and invest appears here, by day.</Empty>}</div>}
+        : <Empty title="No transactions yet" action={<div className="flex justify-center gap-2"><Button onClick={frame.add}>Add one</Button><AddStatement look="plain" /></div>}>Everything you spend, earn, move and invest appears here, by day.</Empty>}</div>}
       {pages > 1 && (
         <nav aria-label="Pages" className="mt-4 flex items-center justify-center gap-3">
           <Button disabled={page === 0} onClick={() => goto(page - 1)}>Previous</Button>

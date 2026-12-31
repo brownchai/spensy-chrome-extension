@@ -29,7 +29,7 @@ let p: Page
 
 test('asks for a folder once there are records, and saves after every change', async () => {
   p = await b.open(); await setUp(p)
-  await expect(p.getByText('No transactions yet')).toBeVisible()
+  await expect(p.getByText('See where your money goes')).toBeVisible()
   await expect(p.getByText('Your records are only inside this browser.')).toHaveCount(0)
   await add(p, 3, 0)
   await p.reload(); await fakeFolder(p)

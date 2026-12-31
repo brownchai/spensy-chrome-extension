@@ -6,6 +6,7 @@ import { ChartPanel, Columns, Legend, type Series } from '../charts.tsx'
 import { Icon } from '../icons.tsx'
 import { REPORT_TABS } from '../nav.ts'
 import { Button, Empty, ErrorNote, Figure, Notice, Page, Section, Segmented, Skeleton } from '../ui.tsx'
+import { AddStatement } from '../AddStatement.tsx'
 import { useWide } from './plan/parts.tsx'
 import { isUnfinished } from './reports/figures.ts'
 import { Choice, ledger, listWords, Matrix, monthColumns, monthName, monthSpan, useAddress, useMonths, usePeriod } from './reports/parts.tsx'
@@ -31,7 +32,7 @@ export function Flow() {
   const { data, error } = useMonths()
   const wide = useWide('48rem')
   const { data: unsure, isPlaceholderData: oldUnsure } = useData<{ totals: Totals }>(app.months.length ? `/transactions${query({ review: 1, kind: 'income', ...range, person })}` : null)
-  if (!app.months.length) return <Page title="Reports" tabs={REPORT_TABS}><div className="panel"><Empty title="Nothing in or out yet" action={<Button look="main" to="/import">Import a statement</Button>}>Once there are payments and income, this page shows what is left of what comes in.</Empty></div></Page>
+  if (!app.months.length) return <Page title="Reports" tabs={REPORT_TABS}><div className="panel"><Empty title="Nothing in or out yet" action={<AddStatement look="main" />}>Once there are payments and income, this page shows what is left of what comes in.</Empty></div></Page>
 
   const rows = (data ?? []).filter(r => r.period >= from && r.period <= to && (!person || String(r.person_id) === person))
   const matches: Record<Exclude<Key, 'spend'>, (r: ReportRow) => boolean> = {

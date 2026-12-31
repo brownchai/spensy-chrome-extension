@@ -25,6 +25,7 @@ export function Home() {
   const [params, setParams] = useSearchParams()
   const newest = app.months[0], asked = params.get('month') ?? ''
   const month = newest && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) && asked <= newest && asked >= app.months.at(-1)! ? asked : newest
+  const wide = useWide('48rem')
   const { data, error, isPlaceholderData } = useQuery({
     queryKey: ['home', month, app.lastDate], enabled: Boolean(month), placeholderData: (p: Month | undefined) => p,
     queryFn: async (): Promise<Month> => {
@@ -39,25 +40,18 @@ export function Home() {
     }
   })
   if (!month) return <Page title="Home">
-    <Statement title="Start with a bank or card statement" />
-    <div className="panel mt-6"><Empty title="No transactions yet" action={<Button onClick={add}>Add one by hand</Button>}>
-      This page will show what you spent this month, where it went, and which bills are coming.</Empty></div></Page>
+    <div className="panel"><Empty title="See where your money goes" action={<div className="flex flex-wrap justify-center gap-2"><AddStatement look="main" /><Button onClick={add}>Add one by hand</Button></div>}>
+      Start with a bank or card statement. It takes a few minutes.</Empty></div></Page>
 
+  const months = <MonthSwitcher value={month} onChange={m => setParams(m === newest ? {} : { month: m })} min={app.months.at(-1)} max={newest} />
   return (
-    <Page title="Home" actions={<><AskAI /><MonthSwitcher value={month} onChange={m => setParams(m === newest ? {} : { month: m })} min={app.months.at(-1)} max={newest} /></>}>
+    <Page title="Home" actions={<><AddStatement /><AskAI />{wide && months}</>}>
+      {!wide && <div className="-mt-3 mb-3 -ml-2">{months}</div>}
       <ErrorNote error={error} />
       {!data ? !error && <Skeleton figure /> : <div className={isPlaceholderData ? 'opacity-60' : ''}><Glance {...data} /></div>}
     </Page>
   )
 }
-
-/** The quickest way to bring records up to date, so it is on the first page and not behind a menu. */
-const Statement = ({ title }: { title: string }) => (
-  <section aria-label={title} className="panel p-5">
-    <div className="mb-4"><h2>{title}</h2><p className="text-muted">Your AI chat reads it, and you check the result.</p></div>
-    <AddStatement across />
-  </section>
-)
 
 function Glance({ month, now, before, plan, payments, silent }: Month) {
   const app = useApp()
@@ -75,10 +69,9 @@ function Glance({ month, now, before, plan, payments, silent }: Month) {
   )
   return <>
     {/* On a phone the figure comes first; it already says "so far". */}
-    {columns && <MissingRecords plan={plan} behind={behind} bare={newest} />}
+    {columns && <MissingRecords plan={plan} behind={behind} bare />}
     <Hero month={month} now={now} before={before} plan={plan} />
-    {!columns && <div className="mt-4"><MissingRecords plan={plan} behind={behind} bare={newest} /></div>}
-    {newest && <div className={columns ? 'mt-6' : ''}><Statement title="Add a bank or card statement" /></div>}
+    {!columns && <div className="mt-4"><MissingRecords plan={plan} behind={behind} bare /></div>}
     {columns ? <div className="mt-8 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-8"><div>{where}{list}</div><div>{people}{coming}{look}</div></div>
       : <div className="mt-8">{where}{coming}{look}{list}{people}</div>}
   </>

@@ -1,15 +1,16 @@
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import type { ImportBatch } from '../../../shared/types.ts'
-import { AddStatement } from '../AddStatement.tsx'
-import { AskAI, AskSteps, useAsking } from '../AskAI.tsx'
+import { StatementFlow } from '../AddStatement.tsx'
+import { AskFlow } from '../AskAI.tsx'
 import { useApp, useData } from '../api.ts'
-import { Icon } from '../icons.tsx'
+import { useInChat, type InChat } from '../chat.tsx'
 import { local } from '../local.ts'
 import { LocalNotices } from '../LocalNotices.tsx'
-import { Button, List, Page, Row } from '../ui.tsx'
+import { Button, List, Page, Row, Segmented } from '../ui.tsx'
 import { ImportReview } from './Import.tsx'
 
-/** The narrow panel beside an AI chat: only what adding a statement needs. */
+/** The narrow panel beside an AI chat: adding a statement, or asking about the records. */
 export function Panel() {
   return <>
     <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-surface px-4 py-2">
@@ -28,20 +29,28 @@ function Start() {
   const app = useApp()
   const { data } = useData<ImportBatch[]>('/imports')
   const waiting = data?.filter(b => b.status === 'staged') ?? []
-  const [asking, setAsking] = useAsking()
-  if (asking && app.lastDate) return <Page title="Ask AI about your spending"><AskSteps /><div className="mt-6"><Button onClick={() => setAsking(false)}>Done</Button></div></Page>
-  return <Page title="Add a statement">
-    {waiting.length > 0 && <div className="mb-6"><List label="Waiting for you">{waiting.map(b => <Row key={b.id} to={`/import/${b.id}`} title={b.name} note="Waiting for you to check" amount={`${b.rows} ${b.rows === 1 ? 'row' : 'rows'}`} />)}</List></div>}
-    <AddStatement />
-    {app.lastDate && <div className="mt-6 border-t border-line pt-4"><h2 className="mb-1">Ask about your spending</h2><p className="mb-2.5 text-muted">Take your records to Claude or ChatGPT and ask anything.</p><AskAI /></div>}
-    {app.lastDate && <p className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted"><Icon name="info" size={18} />Your latest record is from {new Date(`${app.lastDate}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.</p>}
-  </Page>
+  const [now] = useInChat()
+  const asked = useLocation().state as { ask?: boolean } | null
+  const [view, setView] = useState<InChat['what']>(now?.what ?? (asked?.ask ? 'ask' : 'statement'))
+  // The full page may have begun something else meanwhile.
+  useEffect(() => { if (now) setView(now.what) }, [now?.at])
+  const ask = view === 'ask' && app.lastDate
+  return <div className="px-4 pt-4 pb-10">
+    <h1 className="sr-only">{ask ? 'Ask about your money' : 'Add a statement'}</h1>
+    {app.lastDate && <div className="mb-5"><Segmented label="What to do" value={view} onChange={setView} options={[['statement', 'Add statement'], ['ask', 'Ask AI']]} /></div>}
+    {ask ? <AskFlow resume /> : <>
+      {waiting.length > 0 && <div className="mb-6"><List label="Waiting for you">{waiting.map(b => <Row key={b.id} to={`/import/${b.id}`} title={b.name} note="Waiting for you to check" amount={`${b.rows} ${b.rows === 1 ? 'row' : 'rows'}`} />)}</List></div>}
+      <StatementFlow />
+      {app.lastDate && <p className="mt-6 text-sm text-muted">Your latest record is from {new Date(`${app.lastDate}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.</p>}
+    </>}
+  </div>
 }
 /** Where a finished import leads: the list of its payments, which needs the full page. */
 function Added() {
   const { search } = useLocation()
+  const navigate = useNavigate()
   return <Page title="Added to your records">
     <p className="text-muted">Spensy looks for duplicates, transfers and refunds among them. See whether something is waiting in Review.</p>
-    <div className="mt-5 flex flex-wrap gap-2"><Button look="main" onClick={() => local!.openTab(`/transactions${search}`)}>See them in Spensy</Button><Button to="/">Add another statement</Button></div>
+    <div className="mt-5 flex flex-wrap gap-2"><Button look="main" onClick={() => local!.openTab(`/transactions${search}`)}>See them in Spensy</Button><Button to="/">Add another</Button><Button look="quiet" icon="chat" onClick={() => navigate('/', { state: { ask: true } })}>Ask AI</Button></div>
   </Page>
 }

@@ -24,7 +24,7 @@ Every screen answers one of these first, in its largest type, and puts everythin
 
 | Menu | Pages (the addresses stay as they were) |
 |---|---|
-| Home | `/`, one month at a glance, `?month=`. The newest month also has the card to add a statement |
+| Home | `/`, one month at a glance, `?month=`. "Add statement" and "Ask AI" are at the top |
 | Transactions | `/transactions` |
 | Review | `/matches`, `/review`, `/import` as tabs: Matches, To check, Imports |
 | Plan | `/goals`, `/recurring` as tabs: Goals, Bills & subscriptions |
@@ -36,6 +36,7 @@ Every screen answers one of these first, in its largest type, and puts everythin
 - **Desktop:** a sidebar with icons and names. "Add transaction" sits at its top, so it works from every page, with search below it. Review shows a small dot, not a number, when something is waiting: a standing backlog should not nag, and the two lists overlap.
 - **Pages with tabs:** the title is the name of the section (Review, Plan, Reports) at the same size on every tab, with the tabs under it, so nothing jumps. The main figure or heading below must make the page clear, such as "Goals for December". The browser tab shows the name of the page. On a phone, actions come below the tabs.
 - **Pages that belong to a list**, such as one chapter or one import, have a link back to it instead of tabs.
+- **Going to an AI chat** (`chat.tsx`): one moment on the screen at a time, in a dialog or in the panel. Before: what to take there, and the two chats, the one used last first. After: one line with what to do in the chat, and a place for the answer if there is one. What is rarely needed is behind the dots.
 - **Phone:** a fixed bar at the bottom with Home, Transactions, Add, Plan and More. More opens a sheet with the rest.
 - **Keyboard:** N adds a transaction, and Cmd/Ctrl+K or / searches. Single keys never fire while typing or while a sheet is open.
 - **Search** finds pages, chapters and transactions from anywhere. An amount finds payments of that amount. Enter opens the result.

@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import type { BrowserContext, Locator, Page } from '@playwright/test'
 import { expect, forget, inList, item, matchAll, send, startApp, test } from './base.ts'
 
 startApp('home')
@@ -87,9 +87,9 @@ test('Home puts what needs doing first on a phone, in the page itself', async ({
   const order = () => page.locator('main section > div:first-child h2').allTextContents()
   await page.goto('/')
   await expect(page.getByRole('list', { name: 'Coming up' })).toBeVisible()
-  expect((await order()).slice(1)).toEqual(['Add a bank or card statement', 'Where it went', 'Latest payments', 'By person', 'Coming up', 'Needs a look'])
+  expect((await order()).slice(1)).toEqual(['Where it went', 'Latest payments', 'By person', 'Coming up', 'Needs a look'])
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect.poll(async () => (await order()).slice(1)).toEqual(['Add a bank or card statement', 'Where it went', 'Coming up', 'Needs a look', 'Latest payments', 'By person'])
+  await expect.poll(async () => (await order()).slice(1)).toEqual(['Where it went', 'Coming up', 'Needs a look', 'Latest payments', 'By person'])
 })
 
 test('phone: the first two answers to a match can be seen without scrolling', async ({ page }) => {
@@ -106,38 +106,73 @@ test('phone: the first two answers to a match can be seen without scrolling', as
   for (const b of await page.getByRole('main').getByRole('button').evaluateAll(all => all.map(b => b.getBoundingClientRect().height))) expect(b).toBeGreaterThanOrEqual(44)
 })
 
-test('a statement can be added from Home: copy, open the chat, paste the answer', async ({ page, context }) => {
+/** The chats, without visiting the real sites. */
+const chats = async (context: BrowserContext) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await context.route(/claude\.ai|chatgpt\.com/, r => r.fulfill({ contentType: 'text/html', body: 'chat' }))
+}
+const copied = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
+
+test('a statement can be added from Home: open the chat, paste the answer', async ({ page, context }) => {
+  await chats(context)
   await page.goto('/')
-  const card = page.getByRole('region', { name: 'Add a bank or card statement' })
-  const [chat] = await Promise.all([context.waitForEvent('page'), card.getByRole('button', { name: 'Copy the prompt and open ChatGPT' }).click()])
+  await page.getByRole('button', { name: 'Add statement' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add a statement' })
+  const [chat] = await Promise.all([context.waitForEvent('page'), dialog.getByRole('button', { name: 'Open ChatGPT' }).click()])
   // The names in the prompt go by the clipboard, never in the address.
   expect(chat.url()).toBe('https://chatgpt.com/')
   await chat.close()
   await page.bringToFront()
-  await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible()
-  await expect(card.getByRole('listitem').filter({ hasText: 'Paste it, with your statement' })).toHaveAttribute('aria-current', 'step')
+  await expect(dialog.getByRole('status')).toContainText('In ChatGPT')
   const { people, accounts } = await (await page.request.get('/api/bootstrap')).json()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`- ${people[0].name}: `)
+  expect(await copied(page)).toContain(`- ${people[0].name}: `)
+  // Closed and opened again, it goes on where it was.
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Add statement' }).click()
+  await expect(dialog.getByLabel('The AI’s answer', { exact: true })).toBeFocused()
   const account = accounts.find((a: { person_id: number }) => a.person_id === people[0].id).name
-  await card.getByLabel('The AI’s answer', { exact: true }).fill(JSON.stringify({ person: people[0].name, account, transactions: [{ date: '2026-02-03', amount: 4321, payee: 'Pasted at home', kind: 'expense', category: 'shopping' }] }))
-  await card.getByRole('button', { name: 'Check the rows' }).click()
+  const answer = JSON.stringify({ person: people[0].name, account, transactions: [{ date: '2026-02-03', amount: 4321, payee: 'Pasted at home', kind: 'expense', category: 'shopping' }] })
+  // Pasting is enough, wherever the focus is.
+  await dialog.getByRole('button', { name: 'Start again' }).focus()
+  await page.evaluate(t => navigator.clipboard.writeText(t), answer)
+  await page.keyboard.press('ControlOrMeta+v')
   await expect(page.getByText('Pasted at home')).toBeVisible()
+  await expect(dialog).toHaveCount(0)
   await page.getByRole('button', { name: 'Discard' }).click()
   await page.getByRole('button', { name: 'Discard import' }).click()
-  // An older month is for looking back, so the card is not there.
-  const { months } = await (await page.request.get('/api/bootstrap')).json()
-  await page.goto(`/?month=${months[1]}`)
-  await expect(page.getByRole('heading', { name: 'Where it went' })).toBeVisible()
-  await expect(card).toHaveCount(0)
+})
+
+test('Ask AI: an idea, one click, and the next time Enter is enough', async ({ page, context }) => {
+  await chats(context)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Ask AI' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Ask about your money' }), question = dialog.getByLabel('Your question')
+  await expect(question).toBeFocused()
+  await dialog.getByRole('button', { name: 'Where can I cut back?' }).click()
+  await expect(question).toHaveValue('Where can I cut back?')
+  const [chat] = await Promise.all([context.waitForEvent('page'), dialog.getByRole('button', { name: 'Open Claude' }).click()])
+  expect(chat.url()).toBe('https://claude.ai/new')
+  await chat.close(); await page.bringToFront()
+  const text = await copied(page)
+  expect(text).toMatch(/^Where can I cut back\?\n/)
+  expect(text.split('\n')[Number(/skiprows=(\d+)/.exec(text)![1])]).toMatch(/^date,spending,amount,/)
+  await expect(dialog.getByRole('status')).toContainText('In Claude')
+  await dialog.getByRole('button', { name: 'More' }).click()
+  const [file] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('menuitem', { name: 'Save as a file' }).click()])
+  expect(file.suggestedFilename()).toMatch(/^Spensy records .*\.txt$/)
+  await dialog.getByRole('button', { name: 'Ask something else' }).click()
+  await question.fill('What did we spend on food?')
+  const [again] = await Promise.all([context.waitForEvent('page'), question.press('Enter')])
+  expect(again.url()).toBe('https://claude.ai/new')
+  await again.close(); await page.bringToFront()
+  expect(await copied(page)).toMatch(/^What did we spend on food\?\n/)
 })
 
 test('Home without any records offers a start', async ({ page }) => {
   await page.route('**/api/bootstrap', async r => { const answer = await r.fetch(); await r.fulfill({ response: answer, json: { ...await answer.json(), months: [], lastDate: null, goalMonths: [], reviewCount: 0, matchCount: 0, pendingImports: 0 } }) })
   await page.goto('/')
-  await expect(page.getByText('No transactions yet')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Start with a bank or card statement' }).getByRole('button', { name: 'Copy the prompt and open Claude' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add statement' }).click()
+  await page.getByRole('dialog', { name: 'Add a statement' }).getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Add one by hand' }).click()
   await expect(page.getByRole('dialog', { name: 'Add transaction' })).toBeVisible()
 })

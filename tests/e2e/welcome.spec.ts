@@ -9,16 +9,19 @@ test('a new person sets up Spensy, adds a payment and imports a file', async ({ 
   await page.getByLabel('Your name').fill('Asha')
   await page.getByLabel('Your main bank account').fill('HDFC Bank')
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.getByText('No transactions yet')).toBeVisible()
+  await expect(page.getByText('See where your money goes')).toBeVisible()
 
   for (const path of ['/transactions', '/matches', '/review', '/goals', '/recurring', '/reports', '/flow', '/chapters', '/investments']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   await page.goto('/import')
-  await page.getByRole('button', { name: 'Copy for another chat' }).click()
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add statement' }).click()
+  await page.getByRole('button', { name: 'More' }).click()
+  await page.getByRole('menuitem', { name: 'Copy for another chat' }).click()
+  await expect(page.getByText('In your chat')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('- Asha: HDFC Bank')
+  await page.getByRole('button', { name: 'Close' }).click()
   const file = { person: 'Asha', account: 'HDFC Credit Card', transactions: [{ date: '2026-03-02', amount: 640.5, payee: 'Zomato', kind: 'expense', category: 'dining_and_entertainment' }] }
   await page.getByLabel('Import file').setInputFiles({ name: 'march.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) })
   await page.getByRole('button', { name: /^Add 1/ }).click()

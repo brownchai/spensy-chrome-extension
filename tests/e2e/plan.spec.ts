@@ -311,7 +311,7 @@ test('goals: on a phone the figure comes before the notice and the actions', asy
   const top = async (l: ReturnType<typeof page.getByRole>) => (await l.boundingBox())!.y
   const figure = await top(page.getByRole('heading', { name: /^Left to spend/ }))
   expect(figure).toBeLessThan(220)
-  expect(figure).toBeLessThan(await top(page.getByRole('link', { name: 'Import a statement' })))
+  expect(figure).toBeLessThan(await top(page.getByRole('main').getByRole('button', { name: 'Add statement' })))
   expect(figure).toBeLessThan(await top(page.getByRole('button', { name: 'Edit goals' })))
   await page.goto('/recurring')
   expect(await top(page.getByRole('heading', { name: 'Expected each month' }))).toBeLessThan(220)

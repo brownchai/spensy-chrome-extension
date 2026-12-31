@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { Browser } from './base.ts'
 
-test('Ask AI saves the records, copies the prompt, opens the chat, and the panel says what is left', async () => {
+test('Ask AI copies the question with the records, opens the chat, and the panel says what is left', async () => {
   const b = new Browser(); await b.start()
   const p = await b.open()
   await p.getByRole('button', { name: 'Try with sample data' }).click()
@@ -11,25 +10,29 @@ test('Ask AI saves the records, copies the prompt, opens the chat, and the panel
   await p.waitForTimeout(500)
   await p.evaluate(() => { const g = globalThis as any; g.chrome.tabs.create = (x: { url: string }) => { g.chat = x.url } })
   await p.getByRole('button', { name: 'Ask AI' }).click()
-  const dialog = p.getByRole('dialog', { name: 'Ask AI about your spending' })
-  // Who will see it is said before anything leaves Spensy.
-  await expect(dialog.getByText('The company behind the chat will see everything in the file.')).toBeVisible()
-  const [file] = await Promise.all([p.waitForEvent('download'), dialog.getByRole('button', { name: 'Open Claude' }).click()])
-  expect(file.suggestedFilename()).toMatch(/^Spensy records \d{4}-\d\d-\d\d\.txt$/)
-  const text = readFileSync(await file.path(), 'utf8')
-  expect(text).toContain('Asha and Ravi: household records from Spensy')
-  const prompt = await p.evaluate(() => navigator.clipboard.readText())
-  expect(text.split('\n')[Number(/skiprows=(\d+)/.exec(prompt)![1])]).toMatch(/^date,spending,amount,/)
+  const dialog = p.getByRole('dialog', { name: 'Ask about your money' })
+  await dialog.getByRole('button', { name: /^What did .* cost in all\?$/ }).click()
+  await dialog.getByRole('button', { name: 'Open Claude' }).click()
+  await expect(dialog.getByRole('status')).toContainText('In Claude')
   expect(await p.evaluate(() => (globalThis as any).chat)).toBe('https://claude.ai/new')
-  await expect(dialog.getByText('The file is saved and the prompt is copied.')).toBeVisible()
+  const text = await p.evaluate(() => navigator.clipboard.readText())
+  expect(text).toMatch(/^What did .* cost in all\?\n/)
+  expect(text).toContain('Asha and Ravi: household records from Spensy')
+  // The panel goes on where the full page stopped, and can copy the same question again.
   const panel = await b.open('/', true)
-  await expect(panel.getByRole('heading', { name: 'Ask AI about your spending' })).toBeVisible()
-  // Starting a statement in the full page takes the panel to those steps.
-  await dialog.getByRole('button', { name: 'Done' }).click()
+  await expect(panel.getByRole('status').filter({ hasText: 'In Claude' })).toBeVisible()
+  await panel.evaluate(() => navigator.clipboard.writeText('something else'))
+  await panel.getByRole('button', { name: 'More' }).click()
+  await panel.getByRole('menuitem', { name: 'Copy again' }).click()
+  await expect.poll(() => panel.evaluate(() => navigator.clipboard.readText())).toBe(text)
+  await panel.getByRole('button', { name: 'Ask something else' }).click()
+  await expect(panel.getByLabel('Your question')).toHaveValue('')
+  // Starting a statement in the full page takes the panel to that.
   await p.bringToFront()
-  await p.getByRole('button', { name: 'Copy the prompt and open Claude' }).click()
-  await expect(panel.getByRole('button', { name: 'Copied' })).toBeVisible()
-  await expect(panel.getByRole('heading', { name: 'Add a statement' })).toBeVisible()
-  await expect(panel.getByRole('button', { name: 'Ask AI' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await p.getByRole('button', { name: 'Add statement' }).click()
+  await p.getByRole('button', { name: 'Open Claude' }).click()
+  await expect(panel.getByRole('status').filter({ hasText: 'attach your statement' })).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Add statement' })).toHaveAttribute('aria-pressed', 'true')
   await b.stop()
 })
